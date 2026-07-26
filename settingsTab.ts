@@ -10,6 +10,7 @@ export type Settings = {
 	setYamlDirection: boolean;
 	preventRTLFrontmatter: boolean; // Frontmatter == Raw YAML
 	statusBar: boolean;
+	autoRTLForMixedContent: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,7 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
 	setNoteTitleDirection: true,
 	setYamlDirection: false,
 	preventRTLFrontmatter: false,
-	statusBar: true
+	statusBar: true,
+	autoRTLForMixedContent: false
 };
 
 export class RtlSettingsTab extends PluginSettingTab {
@@ -90,6 +92,16 @@ export class RtlSettingsTab extends PluginSettingTab {
 			.addToggle(toggle => toggle.setValue(this.settings.preventRTLFrontmatter ?? false)
 						.onChange((value) => {
 							this.settings.preventRTLFrontmatter = value;
+							this.plugin.saveSettings();
+							this.plugin.adjustDirectionToActiveView();
+						}));
+
+		new Setting(containerEl)
+			.setName('Auto-RTL for mixed LTR/RTL content')
+			.setDesc('When in auto mode, lines containing RTL scripts (Arabic, Hebrew, Persian, etc.) will be treated as RTL regardless of their first directional character.')
+			.addToggle(toggle => toggle.setValue(this.settings.autoRTLForMixedContent ?? false)
+						.onChange((value) => {
+							this.settings.autoRTLForMixedContent = value;
 							this.plugin.saveSettings();
 							this.plugin.adjustDirectionToActiveView();
 						}));

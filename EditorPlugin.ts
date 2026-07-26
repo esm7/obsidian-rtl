@@ -10,7 +10,7 @@ import { EditorState, RangeSetBuilder } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import RtlPlugin from './main';
 import { editorInfoField, MarkdownView } from 'obsidian';
-import { Direction } from './direction.util';
+import { Direction, hasRtlChar } from './direction.util';
 
 type Region = {from: number; to: number;};
 type DecorationRegion = Region & {dec: Decoration};
@@ -110,11 +110,6 @@ export function getEditorPlugin(rtlPlugin: RtlPlugin) {
 				if (!viewport)
 					return builder.finish();
 
-				let decoration = this.emptyDirDec;
-				if (this.direction != 'auto') {
-					decoration = this.direction === 'ltr' ? this.ltrDec : this.rtlDec;
-				}
-
 				let pos = viewport.from,
 					preventRTLFrontmatter = this.rtlPlugin.settings.preventRTLFrontmatter;
 				// Move the pos after the frontmatter if the pos touches it.
@@ -126,6 +121,14 @@ export function getEditorPlugin(rtlPlugin: RtlPlugin) {
 
 				while (pos <= viewport.to) {
 					const line = view.state.doc.lineAt(pos);
+					let decoration: Decoration;
+					if (this.direction != 'auto') {
+						decoration = this.direction === 'ltr' ? this.ltrDec : this.rtlDec;
+					} else if (this.rtlPlugin.settings.autoRTLForMixedContent && hasRtlChar(line.text)) {
+						decoration = this.rtlDec;
+					} else {
+						decoration = this.emptyDirDec;
+					}
 					builder.add(line.from, line.from, decoration);
 					pos = line.to + 1;
 				}

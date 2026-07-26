@@ -33,7 +33,7 @@ export default class RtlPlugin extends Plugin {
 		// extensions and can override the direction that they set.
 		this.registerEditorExtension(Prec.lowest(this.editorPlugin));
 		this.registerMarkdownPostProcessor((el, ctx) => {
-			autoDirectionPostProcessor(el, ctx, (path, markdownPreviewElement) => this.setPreviewDirectionByFileSettings(path, markdownPreviewElement));
+			autoDirectionPostProcessor(el, ctx, this.settings.autoRTLForMixedContent, (path, markdownPreviewElement) => this.setPreviewDirectionByFileSettings(path, markdownPreviewElement));
 		});
 
 		this.addSettingTab(new RtlSettingsTab(this.app, this));
