@@ -5,6 +5,7 @@ import { EditorView, ViewPlugin } from '@codemirror/view';
 import { Prec } from "@codemirror/state";
 import { Direction, LTR_CLASS, RTL_CLASS, AUTO_CLASS } from 'direction.util';
 import { Settings, DEFAULT_SETTINGS, RtlSettingsTab } from 'settingsTab';
+import { applyTableDirections, registerTableDirection, TableDirectionOptions, DEFAULT_TABLE_DIRECTION_OPTIONS } from './tables';
 
 export default class RtlPlugin extends Plugin {
 	public settings: Settings = null;
@@ -34,7 +35,12 @@ export default class RtlPlugin extends Plugin {
 		this.registerEditorExtension(Prec.lowest(this.editorPlugin));
 		this.registerMarkdownPostProcessor((el, ctx) => {
 			autoDirectionPostProcessor(el, ctx, (path, markdownPreviewElement) => this.setPreviewDirectionByFileSettings(path, markdownPreviewElement));
+			// Give each table in the rendered content its own direction, according to its own text.
+			applyTableDirections(el, this.tableDirectionOptions());
 		});
+
+		// Keep the table directions up to date in Reading view, Live Preview, embeds and canvas cards.
+		registerTableDirection(this, () => this.tableDirectionOptions());
 
 		this.addSettingTab(new RtlSettingsTab(this.app, this));
 
@@ -145,6 +151,20 @@ export default class RtlPlugin extends Plugin {
 			usedDefault = true;
 		}
 		return [requiredDirection, usedDefault];
+	}
+
+	// The options of the automatic table direction, as currently set by the user.
+	tableDirectionOptions(): TableDirectionOptions {
+		return {
+			enabled: this.settings?.tableDirection ?? DEFAULT_TABLE_DIRECTION_OPTIONS.enabled,
+			arabicRatio: this.settings?.tableArabicRatio ?? DEFAULT_TABLE_DIRECTION_OPTIONS.arabicRatio,
+		};
+	}
+
+	// Re-apply the automatic table direction to everything that is currently open. Called when the
+	// table settings change.
+	refreshTableDirections() {
+		applyTableDirections(this.app.workspace.containerEl, this.tableDirectionOptions());
 	}
 
 	async saveSettings() {

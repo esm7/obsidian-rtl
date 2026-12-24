@@ -1,10 +1,10 @@
 {
-  "id": "obsidian-rtl",
-  "name": "RTL Support",
-  "version": "2.0.1",
-  "minAppVersion": "1.6.2",
-  "description": "Extended Right to Left (RTL) support for languages like Arabic, Hebrew and Persian (Farsi).",
-  "author": "esm",
-  "authorUrl": "",
-  "isDesktopOnly": false
+	"id": "obsidian-rtl",
+	"name": "RTL Support + Tables",
+	"version": "2.1.0",
+	"minAppVersion": "1.6.2",
+	"description": "RTL Support with automatic table direction: a table written mainly in Arabic is set right-to-left, any other table is left as it is. Modified build of esm7's RTL Support.",
+	"author": "esm7; modified build by Geno12415",
+	"authorUrl": "https://github.com/esm7/obsidian-rtl",
+	"isDesktopOnly": false
 }

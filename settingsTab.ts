@@ -10,6 +10,8 @@ export type Settings = {
 	setYamlDirection: boolean;
 	preventRTLFrontmatter: boolean; // Frontmatter == Raw YAML
 	statusBar: boolean;
+	tableDirection: boolean;
+	tableArabicRatio: number;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -19,7 +21,9 @@ export const DEFAULT_SETTINGS: Settings = {
 	setNoteTitleDirection: true,
 	setYamlDirection: false,
 	preventRTLFrontmatter: false,
-	statusBar: true
+	statusBar: true,
+	tableDirection: true,
+	tableArabicRatio: 0.5
 };
 
 export class RtlSettingsTab extends PluginSettingTab {
@@ -93,6 +97,31 @@ export class RtlSettingsTab extends PluginSettingTab {
 							this.plugin.saveSettings();
 							this.plugin.adjustDirectionToActiveView();
 						}));
+
+		containerEl.createEl('h2', {text: 'Tables'});
+
+		new Setting(containerEl)
+			.setName('Automatic direction for tables')
+			.setDesc('Give every table its own direction, decided by its own text: a table written mainly in Arabic is set right-to-left, any other table is left as it is. Works in Reading view and in Live Preview, and never changes the direction of the note itself.')
+			.addToggle(toggle => toggle.setValue(this.settings.tableDirection ?? true)
+				.onChange((value) => {
+					this.settings.tableDirection = value;
+					this.plugin.saveSettings();
+					this.plugin.refreshTableDirections();
+				}));
+
+		new Setting(containerEl)
+			.setName('Arabic share for a table to count as Arabic')
+			.setDesc('How much of the table text has to be Arabic before the table is turned right-to-left. 50% means "most of the text is Arabic".')
+			.addSlider(slider => slider
+				.setLimits(0.1, 1, 0.05)
+				.setValue(this.settings.tableArabicRatio ?? 0.5)
+				.setDynamicTooltip()
+				.onChange((value) => {
+					this.settings.tableArabicRatio = value;
+					this.plugin.saveSettings();
+					this.plugin.refreshTableDirections();
+				}));
 
 		new Setting(containerEl)
 			.setName('Show status bar item')

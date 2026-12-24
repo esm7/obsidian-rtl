@@ -243,3 +243,28 @@
 /*     border-right: dashed; */
 /*     border-right-color: red; */
 /* } */
+
+
+/* Automatic table direction (added on top of the original RTL plugin).
+   The direction attribute is set per table by the plugin; these rules only make the cells follow it. */
+.markdown-rendered table[dir="rtl"] th,
+.markdown-rendered table[dir="rtl"] td,
+.markdown-preview-view table[dir="rtl"] th,
+.markdown-preview-view table[dir="rtl"] td,
+.markdown-source-view table[dir="rtl"] th,
+.markdown-source-view table[dir="rtl"] td,
+table.rtl-tables-rtl th,
+table.rtl-tables-rtl td {
+	text-align: start;
+}
+
+.markdown-source-view .cm-table-widget[dir="rtl"] .table-cell-wrapper,
+.markdown-source-view .cm-table-widget.rtl-tables-rtl .table-cell-wrapper {
+	text-align: start;
+}
+
+/* Keep the column handles on the correct side of a right-to-left table in Live Preview. */
+.markdown-source-view .cm-table-widget[dir="rtl"] .table-col-btn {
+	left: -16px;
+	right: auto;
+}
